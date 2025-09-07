@@ -1,0 +1,76 @@
+/* โทนสีมืด */
+body {
+  background-color: #121212;
+  color: #eee;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0; padding: 20px;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+
+textarea {
+  width: 100%;
+  background: #222;
+  border: none;
+  color: #eee;
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  resize: vertical;
+  font-size: 14px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+button {
+  background: #0a84ff;
+  border: none;
+  padding: 12px 20px;
+  color: white;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+}
+
+button:hover {
+  background: #0066ff;
+}
+
+.preview {
+  margin-top: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.preview img {
+  width: 100px;
+  border-radius: 5px;
+  object-fit: cover;
+  border: 2px solid #333;
+}
+
+.log {
+  margin-top: 15px;
+  background: #222;
+  padding: 10px;
+  height: 150px;
+  overflow-y: auto;
+  border-radius: 5px;
+  font-family: monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+}

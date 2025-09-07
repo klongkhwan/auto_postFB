@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Auto Post Facebook Group</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+      color: #e0e6ed;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 30px;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      grid-template-rows: auto 1fr auto;
+      gap: 30px;
+      min-height: 100vh;
+      grid-template-areas: 
+        "header header"
+        "form log"
+        "button button";
+    }
+    
+    /* Header */
+    .header {
+      grid-area: header;
+      text-align: center;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(270deg, #667eea, #6eeb6a, #f7971e, #eb4492); /* วนเฉดสี */
+      background-size: 400% 400%; /* ขยายพื้นหลังให้ไล่สีได้ */
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 40px rgba(102, 126, 234, 0.3);
+      margin-bottom: 10px;
+      animation: gradientMove 5s ease infinite; /* เรียกใช้ animation */
+    }
+
+    @keyframes gradientMove {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    
+    .subtitle {
+      color: #8892b0;
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+    
+    /* Form Section */
+    .form-section {
+      grid-area: form;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    label {
+      font-weight: 600;
+      color: #ccd6f6;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    textarea {
+      width: 100%;
+      padding: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-size: 1rem;
+      resize: vertical;
+      font-family: inherit;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      min-height: 100px;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    
+    textarea::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .checkbox-container:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    
+    .checkbox-container input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #29a83a;
+      cursor: pointer;
+    }
+    
+    .checkbox-container label {
+      margin: 0;
+      cursor: pointer;
+      font-size: 1rem;
+      text-transform: none;
+      letter-spacing: normal;
+      font-weight: 500;
+    }
+    
+    .preview {
+      min-height: 120px;
+      padding: 20px;
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.6);
+      transition: all 0.3s ease;
+    }
+    
+    .preview:not(:empty) {
+      border-color: #667eea;
+      background: rgba(102, 126, 234, 0.1);
+    }
+    
+    .preview img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      padding: 5px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .preview img:hover {
+      transform: scale(2.55); /* ขยาย 5% */
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); /* เงาชัดขึ้น */
+    }
+    /* Log Section */
+    .log-section {
+      grid-area: log;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .log-header {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ccd6f6;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .log-header::before {
+      content: '📋';
+      font-size: 1.2rem;
+    }
+    
+    #log {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: #e0e6ed;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      max-height: 400px;
+      min-height: 500px;
+      scrollbar-width: thin;
+      scrollbar-color: #667eea rgba(255, 255, 255, 0.1);
+    }
+    
+    #log::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    #log::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    
+    #log::-webkit-scrollbar-thumb {
+      background: #667eea;
+      border-radius: 10px;
+    }
+    
+    #log::-webkit-scrollbar-thumb:hover {
+      background: #5a67d8;
+    }
+    
+    /* Button */
+    .button-container {
+      grid-area: button;
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    
+    button {
+      padding: 18px 40px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+      min-width: 200px;
+    }
+    
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+    }
+    
+    button:hover::before {
+      left: 100%;
+    }
+    
+    button:active {
+      transform: translateY(0px);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr;
+        grid-template-areas: 
+          "header"
+          "form"
+          "log"
+          "button";
+        gap: 20px;
+        padding: 20px;
+      }
+      
+      .form-section,
+      .log-section {
+        padding: 20px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+      
+      .form-section,
+      .log-section {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      textarea {
+        padding: 12px;
+        font-size: 0.9rem;
+      }
+      
+      button {
+        padding: 15px 30px;
+        font-size: 1rem;
+      }
+    }
+    
+    /* Loading Animation */
+    .loading {
+      position: relative;
+      pointer-events: none;
+    }
+    
+    .loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top: 2px solid #ffffff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Success/Error states */
+    .success {
+      border-color: #48bb78 !important;
+      box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.15) !important;
+    }
+    
+    .error {
+      border-color: #f56565 !important;
+      box-shadow: 0 0 0 3px rgba(245, 101, 101, 0.15) !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Auto Post Facebook Group</h1>
+    </div>
+    
+    <div class="form-section">
+      <div class="form-group">
+        <label>ข้อความโพสต์</label>
+        <textarea id="postText" rows="4" placeholder="พิมพ์ข้อความที่ต้องการโพสต์ที่นี่..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>กลุ่ม Facebook (1 URL ต่อบรรทัด)</label>
+        <textarea id="groupUrls" rows="4" placeholder="https://www.facebook.com/groups/your-group-name"></textarea>
+      </div>
+      
+      <div class="checkbox-container">
+        <input type="checkbox" id="useImages" checked />
+        <label for="useImages">แนบรูปภาพจากโฟลเดอร์ img/</label>
+      </div>
+      
+      <div class="form-group">
+        <label>ตัวอย่างรูปภาพ</label>
+        <div id="preview" class="preview">รูปภาพตัวอย่างจะแสดงที่นี่เมื่อเลือกใช้รูปภาพ</div>
+      </div>
+    </div>
+    
+    <div class="log-section">
+      <div class="log-header">สถานะการโพสต์</div>
+      <pre id="log">พร้อมเริ่มการโพสต์...</pre>
+      <button id="postBtn">
+        <span>🚀 เริ่มโพสต์</span>
+      </button>
+    </div>
+    
+  </div>
+
+  <script>
+    async function loadGroups() {
+      try {
+        const res = await fetch('/groups');
+        const groups = await res.json();
+        const textarea = document.getElementById('groupUrls');
+        textarea.value = groups.join('\n');
+      } catch (err) {
+        console.error('โหลด groups.json ไม่สำเร็จ', err);
+      }
+    }
+    
+    window.addEventListener('DOMContentLoaded', loadGroups);
+    
+    const log = document.getElementById('log');
+    const evtSource = new EventSource('/logs');
+    
+    evtSource.onmessage = (event) => {
+      log.textContent += event.data + '\n';
+      log.scrollTop = log.scrollHeight;
+    };
+  </script>
+  
+  <script src="script.js"></script>
+</body>
+</html>
